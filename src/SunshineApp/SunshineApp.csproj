@@ -2,7 +2,7 @@
 
   <!--
     日照计算 App · MAUI App 层（PRD 第 8 章）。
-    只做手机版：net8.0-android;net8.0-ios，C# 单项目。
+    只做手机版：net10.0-android;net10.0-ios，C# 单项目（2026-12-01 由 .NET 8 升级到 .NET 10）。
     注意：本机 Linux（无 MAUI workload、不能编 iOS/Android 包）无法还原/编译本工程，
     属预期情况——在 Windows VS2022 / Mac 上打开后装 MAUI workload 即可还原编译，见 README。
     本工程不在 Linux 默认的 dotnet build（SunshineApp.sln）构建配置里，
@@ -11,14 +11,19 @@
     或直接用 VS 打开解决方案并在配置管理器里勾选本工程。
   -->
   <PropertyGroup>
-    <TargetFrameworks>net8.0-android;net8.0-ios</TargetFrameworks>
+    <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>SunshineApp</RootNamespace>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">11.0</SupportedOSPlatformVersion>
+    <!-- iOS 最低 15.0：MAUI 10 本身只要求 iOS 11+（Microsoft Learn 支持平台页），
+         但 CommunityToolkit.Maui 要求 iOS 15.0+，本项目用了 Toolkit，取两者中较高的 15.0。
+         Android 保持 21.0（API 21），MAUI 10 与 Toolkit 均无更高要求。
+         目标平台版本（net10.0-android36.0 / net10.0-ios26.0，即 Android 16 / iOS 26）
+         由 Microsoft.Maui.Controls 10.0.130 的目标框架决定，无需另写 TargetPlatformVersion。 -->
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
     <!-- 图标/启动屏：骨架阶段留空，VS 建 MAUI 项目时自动生成的
          Resources/AppIcon/appicon.svg 与 Resources/Splash/splash.svg 可按需补回，
@@ -26,13 +31,24 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- MAUI Controls 8.0.x（.NET 8 LTS）。若 NuGet 提示某版本不存在，改到同大版本的最新 8.x 即可。 -->
-    <PackageReference Include="Microsoft.Maui.Controls" Version="8.0.100" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="8.0.0" />
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
-    <PackageReference Include="CommunityToolkit.Maui" Version="9.0.0" />
-    <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
-    <PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="2.88.9" />
+    <!-- 全部为 .NET 10 线最新稳定版（2026-12-01 在 NuGet 上核对的 nuspec 目标框架为准，
+         11.x 是 .NET 11 的线，本项目不跟进）：
+         Microsoft.Maui.Controls 10.0.130（10.x 最后一版）、
+         Microsoft.Extensions.Logging.Debug 10.0.15（10.x 最后一版）、
+         CommunityToolkit.Mvvm 8.4.2（最新稳定版）、
+         CommunityToolkit.Maui 16.0.0（针对 net10.0 的最新稳定版，依赖 Maui.Controls ≥10.0.90；
+           17.0.0 只支持 .NET 11）、
+         sqlite-net-pcl 1.11.285（最新稳定版）、
+         SkiaSharp.Views.Maui.Controls 4.158.0（针对 net10.0 的最新稳定版，依赖 Maui.Controls ≥10.0.110；
+           2.88.9 是 SkiaSharp v2 时代的版本，已跨两个大版本）。
+         注意：.NET 10 的 ListView/TableView 已过时、MessagingCenter 已弃用，
+         本项目三处列表用的都是 CollectionView，未用上述 API，无需迁移。 -->
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
+    <PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
+    <PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.158.0" />
   </ItemGroup>
 
   <ItemGroup>

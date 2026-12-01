@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
@@ -10,10 +10,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="coverlet.collector" Version="6.0.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
-    <PackageReference Include="xunit" Version="2.5.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+    <!-- coverlet.collector 10.1.1：与 .NET 10 同代的最新稳定版（6.0.4 是 .NET 6 时代的线）。
+         Microsoft.NET.Test.Sdk 17.14.2：17.x 最后一版，.NET 10 时代的线；
+         18.x 是 .NET 11 的线，本项目不跟进。 -->
+    <PackageReference Include="coverlet.collector" Version="10.1.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <!-- xunit 2.9.3 是 v2 线最新稳定版；xunit.runner.visualstudio 的 v2 线
+         止于 2.8.2（NuGet 上不存在 2.9.x 的 runner 包），2.9.3 + 2.8.2 是官方 v2 配对。
+         升级到 xunit v3（3.x runner）是另一回事，改动面大，本次不做。 -->
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
 
   <ItemGroup>
