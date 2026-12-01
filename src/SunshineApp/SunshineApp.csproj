@@ -5,10 +5,9 @@
     只做手机版：net10.0-android;net10.0-ios，C# 单项目（2026-12-01 由 .NET 8 升级到 .NET 10）。
     注意：本机 Linux（无 MAUI workload、不能编 iOS/Android 包）无法还原/编译本工程，
     属预期情况——在 Windows VS2022 / Mac 上打开后装 MAUI workload 即可还原编译，见 README。
-    本工程不在 Linux 默认的 dotnet build（SunshineApp.sln）构建配置里，
-    以免 Linux 上 `dotnet build` 被 MAUI 目标挡住；Core + 测试仍可正常通过。
-    在 Windows/Mac 上可用 `dotnet sln add src/SunshineApp/SunshineApp.csproj` 后正常构建，
-    或直接用 VS 打开解决方案并在配置管理器里勾选本工程。
+    本工程已在解决方案构建配置里勾选（2026-12-01 修复：之前 sln 缺 Build.0，
+    VS“生成解决方案”根本没编它，导致运行时报无法启动 Android）；
+    Linux 上如需编 Core/测试，请直接编对应 csproj，不要编整个 sln。
   -->
   <PropertyGroup>
     <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>

@@ -39,9 +39,8 @@ tests/
 ## 在 Windows VS2022 / Mac 上打开
 
 1. 安装 .NET 10 SDK（LTS，支持到 2028-11-10），仓库根目录有 `global.json`
-  （`"version": "10.0.100", "rollForward": "latestFeature"`），会把本仓库的
-   `dotnet` 命令锁定在 .NET 10.0.x 上——装了更新的 10.0.x 也能用，装了 .NET 11
-   也不会被误用；没装 .NET 10 时会直接报错提示安装，而不是静默回落到 .NET 8。
+  （`"version": "10.0.0", "rollForward": "latestMajor"`），会把本仓库的
+   `dotnet` 命令锁定在 .NET 10 及以上——任意 10.0.x 都能用；没装 .NET 10 时会直接报错提示安装，而不是静默回落到 .NET 8。
    本机实测 SDK 10.0.404（运行时 10.0.15）。
 2. 用 Visual Studio 2022 **17.14 或更高**（.NET 10 随 VS 17.14 发布；
    Microsoft Learn 的 MAUI 入门页把最低要求写为 17.12，17.14 是更稳妥的下限）
@@ -56,8 +55,9 @@ tests/
    注意：iOS 编译与真机调试必须在 Mac 上，并需要 Apple 开发者账号；
    Android 可在 Windows 上构建调试。MVP 可先 Android 真机验收。
 4. 用 VS2022（Windows）或 VS for Mac / VS Code + C# 扩展打开 `SunshineApp.sln`。
-   解决方案里 MAUI 工程默认未勾选构建（Linux 下 `dotnet build` 不会编它）：
-   在 VS 的“配置管理器”里勾选 `SunshineApp` 后即可构建手机包；
+   解决方案里 `SunshineApp` 已勾选构建（2026-12-01 修复：之前 sln 里只有 ActiveCfg、没有 Build.0，
+   VS 点“生成”只编了 Core + 测试，MAUI 工程根本没编，运行时就会报“无法为 Android 启动此项目 / .NET Android 不支持运行以前的版本”）。
+   另需把 `SunshineApp` 设为启动项目（右键 → 设为启动项目），顶部调试目标选 Android 模拟器或真机，不要只留 Any CPU；
    或命令行：`dotnet build src/SunshineApp/SunshineApp.csproj -f net10.0-android`。
 5. 还原 NuGet 后即可运行。MAUI 工程引用的包（均为 .NET 10 线最新稳定版，
    11.x 是 .NET 11 的线，本项目不跟进）：Microsoft.Maui.Controls 10.0.130、
@@ -85,7 +85,7 @@ tests/
 ```bash
 export PATH="$HOME/.dotnet:$PATH" DOTNET_ROOT="$HOME/.dotnet"
 cd ~/workspace/sunshine-app
-dotnet build SunshineApp.sln        # 只编 SunCalc.Core + 测试（MAUI 工程默认不参与）
+dotnet build src/SunCalc.Core/SunCalc.Core.csproj   # Linux 上只编 Core；编整个 sln 会尝试编 MAUI 工程，需装 maui workload
 DOTNET_SYSTEM_NET_DISABLEIPV6=1 dotnet test tests/SunCalc.Core.Tests/SunCalc.Core.Tests.csproj
 # 想看每个校验值的实际输出：再加 --logger "console;verbosity=normal"
 # 本机必须加 DOTNET_SYSTEM_NET_DISABLEIPV6=1（原因见下“本机实测”）；Windows/Mac 上可省略。
@@ -94,7 +94,7 @@ DOTNET_SYSTEM_NET_DISABLEIPV6=1 dotnet test tests/SunCalc.Core.Tests/SunCalc.Cor
 本机实测（.NET SDK 10.0.404，Linux x64，2026-12-01，升级后）：
 
 ```text
-$ dotnet build SunshineApp.sln
+$ dotnet build src/SunCalc.Core/SunCalc.Core.csproj
 Build succeeded.
     0 Warning(s)
     0 Error(s)
@@ -122,7 +122,7 @@ Total tests: 14
 | 项目 | 升级前 | 升级后 |
 |---|---|---|
 | 目标框架 | net8.0 / net8.0-android;net8.0-ios | net10.0 / net10.0-android;net10.0-ios |
-| SDK | 8.0.428 | 10.0.404（并排安装，.NET 8 SDK 未删；`global.json` 锁定 10.0.100 + latestFeature） |
+| SDK | 8.0.428 | 10.0.404（并排安装，.NET 8 SDK 未删；`global.json` 为 10.0.0 + latestMajor，见 2026-12-01 修复） |
 | Microsoft.Maui.Controls | 8.0.100 | **10.0.130**（10.x 最后一版；11.0.10 是 .NET 11 的线） |
 | Microsoft.Extensions.Logging.Debug | 8.0.0 | **10.0.15**（10.x 最后一版） |
 | CommunityToolkit.Mvvm | 8.2.2 | **8.4.2**（最新稳定版） |
