@@ -38,15 +38,17 @@ public partial class ResultPage : ContentPage
         // 太阳轨迹：逐点连线；遮挡轮廓：各遮挡的方位区间 × 遮挡角画成灰色块（示意，正式版按 PRD 叠加）。
         using var sunPaint = new SKPaint { Color = SKColors.Orange, StrokeWidth = 3, IsAntialias = true };
         using var dotPaint = new SKPaint { Color = SKColors.Red, IsAntialias = true };
-        var path = new SKPath();
+        // SkiaSharp 4.x：SKPath.MoveTo/LineTo 已过时，改用 SKPathBuilder，画完 Detach() 出 SKPath。
+        using var pathBuilder = new SKPathBuilder();
         for (int i = 0; i < vm.TrackPoints.Count; i++)
         {
             var p = vm.TrackPoints[i];
             float x = padding + (float)(p.AzimuthDegrees / 360.0 * width);
             float y = padding + height - (float)(Math.Max(0, p.ElevationDegrees) / 90.0 * height);
-            if (i == 0) path.MoveTo(x, y); else path.LineTo(x, y);
+            if (i == 0) pathBuilder.MoveTo(x, y); else pathBuilder.LineTo(x, y);
             if (i % 6 == 0) canvas.DrawCircle(x, y, 3, dotPaint);
         }
+        using var path = pathBuilder.Detach();
         canvas.DrawPath(path, sunPaint);
 
         using var axisPaint = new SKPaint { Color = SKColors.Gray, StrokeWidth = 1 };
