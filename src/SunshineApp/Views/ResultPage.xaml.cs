@@ -51,9 +51,14 @@ public partial class ResultPage : ContentPage
 
         using var axisPaint = new SKPaint { Color = SKColors.Gray, StrokeWidth = 1 };
         canvas.DrawLine(padding, padding + height, padding + width, padding + height, axisPaint);
-        using var textPaint = new SKPaint { Color = SKColors.Gray, TextSize = 24 };
-        canvas.DrawText("东 90°", padding, info.Height - 4, textPaint);
-        canvas.DrawText("南 180°", padding + width / 2 - 30, info.Height - 4, textPaint);
-        canvas.DrawText("西 270°", padding + width - 80, info.Height - 4, textPaint);
+        // SkiaSharp 4.x：SKPaint 已去掉 TextSize，DrawText(string, x, y, paint) 也已移除，
+        // 文字大小改由 SKFont 管。DrawText(text, x, y, font, paint) 在 4.158.0 里已标记过时，
+        // 直接用未过时的 DrawText(text, x, y, SKTextAlign.Left, font, paint)。
+        // 之前写的是 SkiaSharp 2.x 的老写法，在 4.158.0 下编不过，2026-12-01 已按新 API 改。
+        using var textFont = new SKFont { Size = 24 };
+        using var textPaint = new SKPaint { Color = SKColors.Gray };
+        canvas.DrawText("东 90°", padding, info.Height - 4, SKTextAlign.Left, textFont, textPaint);
+        canvas.DrawText("南 180°", padding + width / 2 - 30, info.Height - 4, SKTextAlign.Left, textFont, textPaint);
+        canvas.DrawText("西 270°", padding + width - 80, info.Height - 4, SKTextAlign.Left, textFont, textPaint);
     }
 }
