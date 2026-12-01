@@ -54,9 +54,11 @@
     <ProjectReference Include="..\SunCalc.Core\SunCalc.Core.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <MauiXaml Include="**\*.xaml" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
-    <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-  </ItemGroup>
+  <!-- 注意：不要在这里手写 <MauiXaml Include="**\*.xaml" /> 或 <MauiAsset Include="Resources\Raw\**" />。
+       MAUI SDK（UseMaui=true）默认就把所有 *.xaml 当 MauiXaml、把 Resources\Raw\** 当 MauiAsset，
+       再写一遍会重复包含，编 Android 时报 CS1508“资源标识符已在此程序集中使用”
+       （2026-12-01 就是这么炸的：ResultPage.xaml、PlantPage.xaml 等 11 个页面全报）。
+       如需改某个文件的元数据，用 <MauiXaml Update="..." /> / <MauiAsset Update="..." />，不要用 Include。
+       amap.html 靠 SDK 默认的 LogicalName（Resources\Raw 下直接就是 amap.html）就能被 WebView 找到。 -->
 
 </Project>
