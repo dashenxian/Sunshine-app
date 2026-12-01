@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SunshineApp.ViewModels"
+             x:Class="SunshineApp.Views.ComparisonPage"
+             x:DataType="vm:ComparisonViewModel"
+             Title="多房对比">
+  <Grid RowDefinitions="*,Auto" Padding="16">
+    <CollectionView ItemsSource="{Binding Rows}">
+      <CollectionView.Header>
+        <Grid ColumnDefinitions="*,*,*,*">
+          <Label Text="房源" FontAttributes="Bold" />
+          <Label Text="观测点" Grid.Column="1" FontAttributes="Bold" />
+          <Label Text="冬至日" Grid.Column="2" FontAttributes="Bold" />
+          <Label Text="大寒日" Grid.Column="3" FontAttributes="Bold" />
+        </Grid>
+      </CollectionView.Header>
+      <CollectionView.ItemTemplate>
+        <DataTemplate>
+          <Grid ColumnDefinitions="*,*,*,*">
+            <Label Text="{Binding ListingName}" />
+            <Label Text="{Binding PointName}" Grid.Column="1" />
+            <Label Text="{Binding WinterSolstice}" Grid.Column="2" />
+            <Label Text="{Binding GreatCold}" Grid.Column="3" />
+          </Grid>
+        </DataTemplate>
+      </CollectionView.ItemTemplate>
+    </CollectionView>
+    <Label Grid.Row="1" Text="{Binding Status}" TextColor="Gray" />
+  </Grid>
+</ContentPage>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SunshineApp.ViewModels"
+             xmlns:core="clr-namespace:SunCalc.Core;assembly=SunCalc.Core"
+             x:Class="SunshineApp.Views.PlantPage"
+             x:DataType="vm:PlantViewModel"
+             Title="养花">
+  <ScrollView>
+    <VerticalStackLayout Padding="16" Spacing="12">
+      <Label Text="该摆放点日均直射时长（小时）" FontAttributes="Bold" />
+      <Entry Text="{Binding AverageDailyDirectSunHours}" Keyboard="Numeric" Placeholder="如：5.5（从结果页/全年页带入）" />
+      <Button Text="评估光照分级" Command="{Binding EvaluateCommand}" />
+      <Label Text="{Binding LevelText}" FontSize="16" />
+      <Label Text="{Binding Advice}" />
+      <Label Text="适合的植物" FontAttributes="Bold" />
+      <CollectionView ItemsSource="{Binding SuitablePlants}">
+        <CollectionView.ItemTemplate>
+          <DataTemplate x:DataType="core:Plant">
+            <VerticalStackLayout Padding="4">
+              <Label Text="{Binding Name}" FontAttributes="Bold" />
+              <Label Text="{Binding Note}" TextColor="Gray" />
+            </VerticalStackLayout>
+          </DataTemplate>
+        </CollectionView.ItemTemplate>
+      </CollectionView>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

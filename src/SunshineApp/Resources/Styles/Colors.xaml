@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+  <!-- 户外强光下可读：高对比度（PRD 7 可用性）。 -->
+  <Color x:Key="Primary">#2B6CB0</Color>
+  <Color x:Key="PrimaryDark">#1A4E80</Color>
+  <Color x:Key="Accent">#DD6B20</Color>
+  <Color x:Key="PageBackground">White</Color>
+  <Color x:Key="PrimaryText">Black</Color>
+  <Color x:Key="SecondaryText">#555555</Color>
+</ResourceDictionary>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>UIDeviceFamily</key>
+  <array><integer>1</integer><integer>2</integer></array>
+  <key>UISupportedInterfaceOrientations</key>
+  <array><string>UIInterfaceOrientationPortrait</string></array>
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>需要定位来确定观测点位置，以便计算该点的日照时间。</string>
+  <key>NSMotionUsageDescription</key>
+  <string>需要运动与方向传感器来读取指南针方位，以便对准遮挡物。</string>
+  <!-- 注意：iOS 构建与真机调试需要 Mac + Apple 开发者账号（PRD 13 风险项）。 -->
+</dict>
+</plist>

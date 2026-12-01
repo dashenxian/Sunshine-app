@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>高德地图 · 遮挡规划</title>
+<!--
+  日照 App 地图页（PRD 8.3 / FR-MAP-02）：单个 WebView 承载高德地图 JS API 2.0，
+  一份 HTML/JS 双端共用，只需一份高德 Web 端 Key。
+  填 Key 的位置（两处都要填，否则地图加载失败）：
+    1. 下方 script src 里的 key=YOUR_AMAP_KEY → 换成你申请的高德 Web 端 Key；
+    2. window._AMapSecurityConfig.securityJsCode → 换成对应的安全密钥（高德控制台生成）。
+  申请入口：高德开放平台控制台 → 应用管理 → 创建 Key（服务平台选“Web 端（JS API）”）。
+  桥接约定（见 Services/MapService.cs）：
+    - C# → JS：WebView.EvaluateJavaScriptAsync 调用 window.SunshineMap.setCenter(lat, lng)
+      / setObservationPoint(lat, lng)；
+    - JS → C#：点选遮挡后 location.href = 'sunshine://obstacle?lat=..&lng=..&distance=..&azimuth=..'，
+      由 MapPage 的 WebView.Navigating 事件拦截解析，阻止真跳转。
+  坐标：高德用 GCJ-02；距离/方位角在 JS 侧用 GCJ-02 坐标算；保存入库时 C# 侧转回 WGS-84。
+  无网络时本页加载失败，走 FR-MAP-05 降级：指南针 + 直填距离，不阻塞计算。
+-->
+<script>
+  window._AMapSecurityConfig = { securityJsCode: 'YOUR_AMAP_SECURITY_CODE' };
+</script>
+<script src="https://webapi.amap.com/maps?v=2.0&key=YOUR_AMAP_KEY&plugin=AMap.PlaceSearch,AMap.Geocoder"></script>
+<style>
+  html, body, #map { height: 100%; margin: 0; }
+  #hint { position: absolute; left: 8px; top: 8px; z-index: 10; background: rgba(255,255,255,.9);
+          padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="hint">点一下对面楼：自动算距离与方向回填，高度仍按楼层数补录</div>
+<script>
+  var map = new AMap.Map('map', { zoom: 17, viewMode: '2D' });
+  var origin = null;      // 观测点（GCJ-02）：{ lat, lng }
+  var obstacleMarker = null;
+
+  function toRad(d) { return d * Math.PI / 180; }
+  function toDeg(r) { return r * 180 / Math.PI; }
+  // 两点间方位角（真北 0° 顺时针），用球面公式算。
+  function bearing(from, to) {
+    var lat1 = toRad(from.lat), lat2 = toRad(to.lat), dLng = toRad(to.lng - from.lng);
+    var y = Math.sin(dLng) * Math.cos(lat2);
+    var x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+    return (toDeg(Math.atan2(y, x)) + 360) % 360;
+  }
+
+  window.SunshineMap = {
+    setCenter: function (lat, lng) { map.setCenter([lng, lat]); },
+    setObservationPoint: function (lat, lng) {
+      origin = { lat: lat, lng: lng };
+      map.setCenter([lng, lat]);
+      new AMap.Marker({ position: [lng, lat], title: '观测点', map: map });
+    }
+  };
+
+  map.on('click', function (e) {
+    if (!origin) { document.getElementById('hint').textContent = '请先定位观测点，再点选遮挡物。'; return; }
+    var lnglat = e.lnglat;
+    var target = { lat: lnglat.getLat(), lng: lnglat.getLng() };
+    if (obstacleMarker) obstacleMarker.setMap(null);
+    obstacleMarker = new AMap.Marker({ position: [target.lng, target.lat], title: '遮挡物', map: map });
+    var distance = AMap.GeometryUtil.distance([origin.lng, origin.lat], [target.lng, target.lat]);
+    var azimuth = bearing(origin, target);
+    // 回传 C#（MapPage 拦截 sunshine:// 后解析，见 MapService.TryParseObstacleCallback）。
+    location.href = 'sunshine://obstacle?lat=' + target.lat.toFixed(6)
+      + '&lng=' + target.lng.toFixed(6)
+      + '&distance=' + distance.toFixed(1)
+      + '&azimuth=' + azimuth.toFixed(1);
+  });
+</script>
+</body>
+</html>

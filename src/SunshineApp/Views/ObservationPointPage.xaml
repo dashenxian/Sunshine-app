@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SunshineApp.ViewModels"
+             x:Class="SunshineApp.Views.ObservationPointPage"
+             x:DataType="vm:ObservationPointViewModel"
+             Title="观测点">
+  <ScrollView>
+    <VerticalStackLayout Padding="16" Spacing="12">
+      <Label Text="观测点名称" FontAttributes="Bold" />
+      <Entry Text="{Binding Point.Name}" Placeholder="如：客厅窗 / 阳台靠外" />
+      <Label Text="所在楼层" FontAttributes="Bold" />
+      <Entry Text="{Binding Point.Floor}" Keyboard="Numeric" />
+      <Label Text="层高（米，默认 3）" FontAttributes="Bold" />
+      <Entry Text="{Binding Point.StoreyHeightMeters}" Keyboard="Numeric" />
+      <Label Text="参考点高度（米，窗台默认 0.9）" FontAttributes="Bold" />
+      <Entry Text="{Binding Point.ReferenceHeightMeters}" Keyboard="Numeric" />
+      <Label Text="{Binding HeightAboveGroundMeters, StringFormat='观测点离地面高度：{0:F1} 米'}" />
+      <Label Text="朝向角（真北 0°，南 180°）" FontAttributes="Bold" />
+      <Entry Text="{Binding Point.OrientationAzimuthDegrees}" Keyboard="Numeric" />
+      <HorizontalStackLayout Spacing="8">
+        <Button Text="指南针测朝向" Command="{Binding OpenCompassCommand}" />
+        <Button Text="地图选点 / 规划遮挡" Command="{Binding OpenMapCommand}" />
+      </HorizontalStackLayout>
+      <Button Text="保存" Command="{Binding SaveCommand}" />
+      <Button Text="查看结果（冬至日）" Command="{Binding ShowResultCommand}" />
+      <Label Text="{Binding Status}" TextColor="Gray" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SunshineApp.ViewModels"
+             x:Class="SunshineApp.Views.CompassPage"
+             x:DataType="vm:CompassViewModel"
+             Title="指南针">
+  <VerticalStackLayout Padding="16" Spacing="16" VerticalOptions="Center">
+    <Label Text="{Binding Heading, StringFormat='当前方位：{0:F0}°（真北）'}" FontSize="28" HorizontalOptions="Center" />
+    <Label Text="{Binding LockedHeading, StringFormat='已锁定：{0:F0}°'}" FontSize="18" HorizontalOptions="Center" />
+    <Label Text="{Binding Status}" HorizontalOptions="Center" />
+    <Button Text="锁定当前读数" Command="{Binding LockHeadingCommand}" />
+    <Button Text="手动输入朝向" Command="{Binding InputManuallyCommand}" />
+    <Label Text="提示：磁偏角修正接入 WMM 模型前，结果页会注明未修正；请远离钢筋、电梯后做 8 字校准。" FontSize="12" TextColor="Gray" />
+  </VerticalStackLayout>
+</ContentPage>

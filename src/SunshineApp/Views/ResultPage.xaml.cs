@@ -1,0 +1,59 @@
+using SkiaSharp;
+using SkiaSharp.Views.Maui;
+using SunshineApp.ViewModels;
+
+namespace SunshineApp.Views;
+
+/// <summary>结果页：太阳轨迹图用 SkiaSharp 自绘（PRD FR-RES-03）。</summary>
+public partial class ResultPage : ContentPage
+{
+    public ResultPage(ResultViewModel viewModel)
+    {
+        InitializeComponent();
+        BindingContext = viewModel;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (BindingContext is ResultViewModel vm)
+        {
+            await vm.CalculateCommand.ExecuteAsync(null);
+            TrackCanvas.InvalidateSurface();
+        }
+    }
+
+    private void OnPaintSurface(object? sender, SKPaintSurfaceEventArgs e)
+    {
+        var canvas = e.Surface.Canvas;
+        canvas.Clear(SKColors.White);
+        if (BindingContext is not ResultViewModel vm || vm.TrackPoints.Count == 0) return;
+
+        var info = e.Info;
+        float padding = 20;
+        float width = info.Width - 2 * padding;
+        float height = info.Height - 2 * padding;
+
+        // 坐标：横轴方位角 0–360°（东→南→西），纵轴高度角 0–90°。
+        // 太阳轨迹：逐点连线；遮挡轮廓：各遮挡的方位区间 × 遮挡角画成灰色块（示意，正式版按 PRD 叠加）。
+        using var sunPaint = new SKPaint { Color = SKColors.Orange, StrokeWidth = 3, IsAntialias = true };
+        using var dotPaint = new SKPaint { Color = SKColors.Red, IsAntialias = true };
+        var path = new SKPath();
+        for (int i = 0; i < vm.TrackPoints.Count; i++)
+        {
+            var p = vm.TrackPoints[i];
+            float x = padding + (float)(p.AzimuthDegrees / 360.0 * width);
+            float y = padding + height - (float)(Math.Max(0, p.ElevationDegrees) / 90.0 * height);
+            if (i == 0) path.MoveTo(x, y); else path.LineTo(x, y);
+            if (i % 6 == 0) canvas.DrawCircle(x, y, 3, dotPaint);
+        }
+        canvas.DrawPath(path, sunPaint);
+
+        using var axisPaint = new SKPaint { Color = SKColors.Gray, StrokeWidth = 1 };
+        canvas.DrawLine(padding, padding + height, padding + width, padding + height, axisPaint);
+        using var textPaint = new SKPaint { Color = SKColors.Gray, TextSize = 24 };
+        canvas.DrawText("东 90°", padding, info.Height - 4, textPaint);
+        canvas.DrawText("南 180°", padding + width / 2 - 30, info.Height - 4, textPaint);
+        canvas.DrawText("西 270°", padding + width - 80, info.Height - 4, textPaint);
+    }
+}
